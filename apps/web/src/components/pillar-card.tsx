@@ -2,7 +2,6 @@
 
 import type { PillarScore } from '@auditkit/analyzer'
 import { ScoreRing } from './score-ring'
-import { scoreColor } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
 
