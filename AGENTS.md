@@ -8,7 +8,7 @@ AuditKit is a full-stack website and GitHub repo auditor. It collects data from 
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS v4
+- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS v4
 - **Monorepo**: pnpm workspaces, Turborepo
 - **Packages**: `@auditkit/collectors`, `@auditkit/scorer`, `@auditkit/analyzer`, `@auditkit/generator`
 - **No database** — all results are ephemeral (v1)
@@ -35,6 +35,10 @@ pnpm dev              # start Next.js dev server
 pnpm build            # build all packages
 pnpm type-check       # TypeScript check across all packages
 ```
+
+There is no test suite yet (`pnpm test` runs `turbo run test` and finds no test scripts). Check changes with `pnpm type-check`, `pnpm lint` and a live `POST /api/audit` against the dev server.
+
+Optional environment variables, read only when set: `GOOGLE_API_KEY` (PageSpeed Insights quota, `packages/collectors/src/pagespeed.ts`), `GITHUB_TOKEN` (GitHub API rate limit, `packages/collectors/src/github.ts`), `GROQ_API_KEY` (AI Insights panel, `apps/web/src/app/api/insights/route.ts`).
 
 ## Adding a Collector
 

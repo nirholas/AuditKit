@@ -15,7 +15,7 @@ Closes #
 
 ## Checklist
 
-- [ ] `bun run type-check` passes with no errors
+- [ ] `pnpm type-check` passes with no errors
 - [ ] Follows the `CollectorResult<T>` pattern (no throws in collectors)
 - [ ] No new API keys introduced (AuditKit stays zero-key)
 - [ ] ZIP structure unchanged (or README updated if it changed)

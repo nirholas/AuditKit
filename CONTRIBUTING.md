@@ -8,7 +8,7 @@ Thank you for your interest in contributing! AuditKit is a zero-key website audi
 git clone https://github.com/nirholas/AuditKit
 cd AuditKit
 pnpm install
-bun run dev
+pnpm dev
 ```
 
 ## What to Work On
@@ -26,7 +26,7 @@ High-value areas:
 
 1. Fork and create a branch: `feat/your-feature` or `fix/bug-name`
 2. Make your changes — keep PRs focused (one feature or fix per PR)
-3. Run type-check: `bun run type-check`
+3. Run type-check: `pnpm type-check`
 4. Open a PR with a clear title and description
 
 ## Adding a New Collector

@@ -10,7 +10,7 @@ AuditKit is a **zero-API-key** website and GitHub repo auditor. Enter a URL, get
 
 ## Tech Stack
 
-- Next.js 15 + React 19 + TypeScript + Tailwind CSS v4
+- Next.js 16 + React 19 + TypeScript + Tailwind CSS v4
 - pnpm workspaces + Turborepo (monorepo)
 - `@auditkit/collectors` → `@auditkit/analyzer` → `@auditkit/generator`
 - No database — all results are ephemeral in the HTTP response
@@ -32,9 +32,9 @@ packages/
 ## Commands
 
 ```bash
-bun run dev          # start dev server on :3000
-bun run build        # build all packages via Turborepo
-bun run type-check   # TypeScript across all packages
+pnpm dev          # start dev server on :3000
+pnpm build        # build all packages via Turborepo
+pnpm type-check   # TypeScript across all packages
 ```
 
 ## Patterns
@@ -49,5 +49,5 @@ bun run type-check   # TypeScript across all packages
 
 - Add authentication or a database (Phase 1 is stateless)
 - Change the ZIP structure in `packages/generator/src/index.ts` without updating README
-- Add Google/GitHub API keys — the whole point is zero keys required
+- Make any API key required. GOOGLE_API_KEY, GITHUB_TOKEN and GROQ_API_KEY stay optional
 - Run `pnpm test` without a file path pattern (runs all tests)

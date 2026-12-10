@@ -28,7 +28,7 @@ labels: bug
 - Browser (if UI bug):
 - Node version:
 - OS:
-- Self-hosted or auditkit.dev:
+- Where it runs (local clone, your own deployment):
 
 ## Additional context
 

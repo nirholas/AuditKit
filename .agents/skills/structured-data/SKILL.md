@@ -34,7 +34,7 @@ Always use `application/ld+json` script tags in `<head>`. Never use Microdata or
   "@type": "SoftwareApplication",
   "name": "AuditKit",
   "description": "Zero-key website auditor that generates AI agent fix files",
-  "url": "https://auditkit.dev",
+  "url": "https://example.com",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Web",
   "offers": {

@@ -24,7 +24,7 @@ AuditKit is an open-source, zero-API-key website auditor. Paste a URL → get a 
 
 ```
 apps/
-  web/              Next.js 15 frontend + API route
+  web/              Next.js 16 frontend + API route
 packages/
   collectors/       Data collection (pagespeed, crux, meta-parser, observatory, github)
   scorer/           Scoring functions per pillar
@@ -55,7 +55,7 @@ interface AuditIssue {
 git clone https://github.com/nirholas/AuditKit
 cd AuditKit
 pnpm install
-bun run dev   # → http://localhost:3000
+pnpm dev   # → http://localhost:3000
 ```
 
 ## Extending

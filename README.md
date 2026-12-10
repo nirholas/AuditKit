@@ -5,23 +5,28 @@
 <!-- /three.ws:badges -->
 
 
-**Full-stack website & GitHub repo auditor.** Paste a URL or GitHub repo → get scores for performance, SEO, accessibility, security, structured data, and AI readiness → download a ready-to-run AI agent brief (AGENTS.md, CLAUDE.md, GEMINI.md, skill files) that fixes every detected issue.
+AuditKit is a website and GitHub repo auditor that scores a page on performance, SEO, security, structured data and AI readiness (accessibility is planned), then generates a ZIP of ready-to-use AI agent files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, per-pillar skill files, checklists and deploy configs) that tell a coding agent how to fix each issue it found.
+
+Paste a URL or a GitHub repo URL into the web app, or call `POST /api/audit`, and get per-pillar scores from 0 to 100 with issues ranked critical, warning or info. It runs with no API keys.
 
 ## What it checks
 
-| Pillar | Sources |
-|---|---|
-| Performance | Google PageSpeed Insights, Chrome UX Report (real users) |
-| SEO | Meta tags, canonical, OG/Twitter, robots.txt, sitemap, TTFB |
-| Accessibility | axe-core (WCAG 2.1 A/AA/AAA), not yet implemented (Phase 2) |
-| Security | Mozilla Observatory, direct header check, SSL/TLS |
-| Structured Data | JSON-LD detection, schema.org type validation |
-| AI Readiness | llms.txt, AGENTS.md, robots.txt AI clauses, OG completeness |
-| Repo Health | README, LICENSE, CI/CD, Dependabot, CONTRIBUTING, SECURITY |
+URL audits run six pillars. GitHub repo audits run two: Repo Health and AI Readiness.
 
-## The killer feature
+| Pillar | What is checked | Sources |
+|---|---|---|
+| Performance | Lighthouse score, LCP, CLS, TBT, TTFB, INP | Google PageSpeed Insights, Chrome UX Report field data (read from the PageSpeed response) |
+| SEO | Title, meta description, canonical, viewport, Open Graph, sitemap.xml, robots.txt, server response time | Direct fetch of the page |
+| Accessibility | Not implemented yet. The pillar scores 0 until the axe-core collector (Phase 2) lands | none |
+| Security | Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, HTTPS, Observatory grade | Direct HEAD request, Mozilla HTTP Observatory |
+| Structured Data | JSON-LD detection and schema.org types | Direct fetch of the page |
+| AI Readiness | llms.txt, AGENTS.md, Open Graph image | Direct fetch of the page |
+| Repo Health (GitHub URLs) | README, LICENSE, CONTRIBUTING, SECURITY, CI workflows, Dependabot, topics, last commit age | GitHub REST API and raw.githubusercontent.com |
+| AI Readiness (GitHub URLs) | AGENTS.md, CLAUDE.md, GEMINI.md, Copilot instructions, llms.txt | raw.githubusercontent.com |
 
-After auditing, AuditKit generates a downloadable ZIP:
+## The fix brief
+
+After an audit, the web app offers a ZIP download:
 
 ```
 auditkit-brief-yoursite.com/
@@ -29,27 +34,40 @@ auditkit-brief-yoursite.com/
 ├── CLAUDE.md              ← Claude Code-specific instructions
 ├── GEMINI.md              ← Gemini-specific instructions
 ├── llms.txt               ← template to add to your site
+├── audit-summary.json     ← scores and issue counts
 ├── .agents/skills/
 │   ├── performance/SKILL.md
 │   ├── seo/SKILL.md
 │   ├── security/SKILL.md
-│   └── ...                ← one per affected pillar
+│   └── ...                ← one per pillar that has issues
 ├── checklists/            ← per-pillar fix checklists
 └── ready-to-deploy/
     ├── robots.txt         ← generated, ready to commit
     ├── security-headers.next.js
-    └── structured-data.jsonld
+    └── structured-data.jsonld   ← only when the structured data score is low
 ```
 
-No other tool generates fix-ready agent briefs. This is the gap AuditKit fills.
+GitHub repo audits also add `.github/dependabot.yml`.
+
+## Use the API
+
+Start the app (see below), then:
+
+```bash
+curl -s -X POST http://localhost:3000/api/audit \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com", "type": "url"}'
+```
+
+`type` is `url` or `github` (for `github`, pass the repository URL). The response holds `pillars[]` (each with `id`, `score` and `issues[]`) and a `briefPreview` with the generated markdown files. A malformed URL returns HTTP 400.
 
 ## Tech stack
 
-- **Framework**: Next.js 15, TypeScript, React 19
-- **UI**: Tailwind CSS v4, shadcn/ui principles
-- **Monorepo**: pnpm workspaces + Turborepo
-- **Packages**: `@auditkit/collectors`, `@auditkit/scorer`, `@auditkit/analyzer`, `@auditkit/generator`
-- **Infra**: Google Cloud Run + Cloud Tasks (long-running Playwright collectors)
+- **Framework**: Next.js 16, TypeScript, React 19
+- **UI**: Tailwind CSS v4
+- **Monorepo**: pnpm workspaces + Turborepo (Node 22.20+ or 24.5+)
+- **Packages** (private, not published): `@auditkit/collectors`, `@auditkit/scorer`, `@auditkit/analyzer`, `@auditkit/generator`
+- **State**: none. There is no database; each audit lives only in the HTTP response.
 
 ## Getting started
 
@@ -64,7 +82,8 @@ pnpm install
 # Configure
 cp .env.example .env
 # Every key is optional. AuditKit runs with none of them.
-# GOOGLE_API_KEY  raises the PageSpeed Insights quota
+# GOOGLE_API_KEY  raises the PageSpeed Insights quota (keyless requests share a small quota
+#                 and return HTTP 429 when it is spent)
 # GITHUB_TOKEN    raises the GitHub API rate limit (60/hr -> 5,000/hr)
 # GROQ_API_KEY    enables the AI Insights panel shown after each audit
 
@@ -91,9 +110,43 @@ auditkit/
 |---|---|---|---|
 | Google PageSpeed Insights | ✅ | Optional (quota) | `packages/collectors/src/pagespeed.ts` |
 | Chrome UX Report (CrUX) | ✅ | No, field data is read from the PageSpeed response | `packages/collectors/src/crux.ts` |
-| Mozilla HTTP Observatory | ✅ | No | `packages/collectors/src/observatory.ts` |
+| Mozilla HTTP Observatory (v2, `observatory-api.mdn.mozilla.net`) | ✅ | No | `packages/collectors/src/observatory.ts` |
 | GitHub REST API | ✅ | Optional (rate limits) | `packages/collectors/src/github.ts` |
 | Groq (`llama-3.3-70b-versatile`) | ✅ | Yes, for the AI Insights panel only | `apps/web/src/app/api/insights/route.ts` |
+
+## FAQ
+
+### What does AuditKit do?
+
+It audits a website or a public GitHub repository, scores it per pillar from 0 to 100, lists issues as critical, warning or info with a one-line fix, and generates a ZIP of AI agent files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skill files, checklists, `robots.txt`, security headers) that a coding agent can use to apply the fixes.
+
+### Do I need API keys?
+
+No. `GOOGLE_API_KEY` (PageSpeed quota), `GITHUB_TOKEN` (GitHub rate limit, 60 to 5,000 requests per hour) and `GROQ_API_KEY` (the AI Insights panel) are optional. Without a Google key the PageSpeed Insights API can return HTTP 429 when its shared keyless quota is spent, which leaves the performance pillar empty.
+
+### Is there a hosted version or an npm package?
+
+The packages are private and not published to npm. Run the app from a clone with `pnpm dev`. `docs/` is a documentation site, not the app.
+
+### Does it check accessibility?
+
+Not yet. The Accessibility pillar exists in the scoring code but the axe-core collector is planned (Phase 2), so URL audits score it 0 and list no accessibility issues. Do not read that zero as a clean result.
+
+### Which pillars run for a GitHub repo?
+
+Two: Repo Health (README, LICENSE, CONTRIBUTING, SECURITY, CI workflows, Dependabot, topics, activity) and AI Readiness (AGENTS.md, CLAUDE.md, GEMINI.md, Copilot instructions, llms.txt).
+
+### Where do audit results go?
+
+Nowhere. There is no database or login. The result is returned in the HTTP response and the brief ZIP is built from it.
+
+### Can I use it from an AI coding agent?
+
+Yes. The repo ships a Claude Code plugin in [`plugins/auditkit/`](plugins/auditkit) with a `run-auditkit` skill (run an audit against a local instance) and a `fix-audit-findings` skill (apply the findings).
+
+### How do I add a new check?
+
+Add a collector in `packages/collectors/src/`, a scorer in `packages/scorer/src/index.ts`, and wire both into `packages/analyzer/src/index.ts`. Steps are in [AGENTS.md](AGENTS.md).
 
 ## Roadmap
 
@@ -101,7 +154,7 @@ auditkit/
 - [ ] Phase 2: axe-core accessibility via Playwright
 - [x] Phase 3: GitHub repo scanning
 - [x] Phase 4: AI brief generator
-- [ ] Phase 5: GCP Cloud Run workers for long-running collectors
+- [ ] Phase 5: Cloud Run workers for long-running collectors (not built)
 - [ ] Phase 6: Side-by-side comparison, share links, diff re-runs
 
 ## Contributing

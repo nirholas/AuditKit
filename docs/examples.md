@@ -1,8 +1,8 @@
 # AuditKit examples
 
-Full-stack website and GitHub repo auditor: scores performance, SEO, accessibility, security, structured data and AI readiness, then generates a ready-to-run AI agent fix brief.
+Calling the audit API of a local instance, and what the generated brief contains.
 
-## Example 1
+## The generated brief
 
 ```text
 auditkit-brief-yoursite.com/
@@ -19,10 +19,20 @@ auditkit-brief-yoursite.com/
 └── ready-to-deploy/
     ├── robots.txt         ← generated, ready to commit
     ├── security-headers.next.js
-    └── structured-data.jsonld
+    └── structured-data.jsonld   ← only when the structured data score is low
 ```
 
-## Example 2
+## Audit a URL through the API
+
+```bash
+curl -s -X POST http://localhost:3000/api/audit \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com", "type": "url"}'
+```
+
+`type` is `url` or `github`. The response has `pillars[]` with `id`, `score` and `issues[]`, plus a `briefPreview` of the generated markdown. A malformed URL returns HTTP 400.
+
+## Install and run
 
 ```bash
 # Clone
@@ -44,11 +54,11 @@ pnpm dev
 # → http://localhost:3000
 ```
 
-## Example 3
+## Project layout
 
 ```text
 auditkit/
-├── apps/web/              ← Next.js 15 frontend + API routes
+├── apps/web/              ← Next.js 16 frontend + API routes
 ├── packages/
 │   ├── collectors/        ← one file per data source (pagespeed, crux, github, etc.)
 │   ├── scorer/            ← converts raw data → pillar scores + issues

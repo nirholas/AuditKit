@@ -2,11 +2,11 @@
 
 ## Project
 
-AuditKit is a zero-API-key website auditor (Next.js 15, TypeScript, pnpm monorepo). It scores sites across 6 pillars and generates AI agent ZIPs to fix detected issues.
+AuditKit is a zero-API-key website auditor (Next.js 16, TypeScript, pnpm monorepo). It scores sites across 6 pillars and generates AI agent ZIPs to fix detected issues.
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4
+- **Frontend**: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4
 - **Monorepo**: pnpm workspaces + Turborepo
 - **Packages**: `@auditkit/collectors` → `@auditkit/analyzer` → `@auditkit/generator`
 

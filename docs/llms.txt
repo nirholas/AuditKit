@@ -1,0 +1,14 @@
+# AuditKit
+
+> AuditKit is a website and GitHub repo auditor built with Next.js and TypeScript. It scores performance, SEO, security, structured data and AI readiness from a URL (accessibility is planned) and generates a ZIP of AI agent files (AGENTS.md, CLAUDE.md, GEMINI.md, skills, checklists) that fix the issues it found. It runs with no API keys.
+
+## Docs
+
+- [README](https://github.com/nirholas/AuditKit/blob/main/README.md): what it checks, the fix brief, API example, FAQ
+- [Documentation site](https://nirholas.github.io/AuditKit/)
+- [AGENTS.md](https://github.com/nirholas/AuditKit/blob/main/AGENTS.md): layout, commands and rules for coding agents
+
+## Optional
+
+- [Full text for LLMs](https://raw.githubusercontent.com/nirholas/AuditKit/main/llms-full.txt)
+- [Repository](https://github.com/nirholas/AuditKit)
