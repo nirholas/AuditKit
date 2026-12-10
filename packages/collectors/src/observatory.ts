@@ -1,6 +1,6 @@
 import type { CollectorResult, SecurityData } from './types.js'
 
-const OBSERVATORY_API = 'https://http-observatory.security.mozilla.org/api/v1'
+const OBSERVATORY_API = 'https://observatory-api.mdn.mozilla.net/api/v2'
 
 export async function collectSecurity(url: string): Promise<CollectorResult<SecurityData>> {
     const start = Date.now()
@@ -9,9 +9,8 @@ export async function collectSecurity(url: string): Promise<CollectorResult<Secu
 
         // Mozilla Observatory API
         const [triggerRes] = await Promise.allSettled([
-            fetch(`${OBSERVATORY_API}/analyze?host=${host}`, {
+            fetch(`${OBSERVATORY_API}/scan?host=${encodeURIComponent(host)}`, {
                 method: 'POST',
-                body: new URLSearchParams({ hidden: 'true', rescan: 'false' }),
                 signal: AbortSignal.timeout(20_000),
             }),
         ])

@@ -5,10 +5,15 @@ const GH_API = 'https://api.github.com'
 // raw.githubusercontent.com HEAD checks — no API, no token, no rate limit
 const GH_RAW = 'https://raw.githubusercontent.com'
 
-const GH_HEADERS = {
-    Accept: 'application/vnd.github.v3+json',
-    'User-Agent': 'AuditKit/1.0',
-} as const
+/** Request headers for api.github.com. GITHUB_TOKEN is optional and raises the rate limit from 60 to 5,000 requests per hour. */
+function ghHeaders(): Record<string, string> {
+    const token = process.env['GITHUB_TOKEN']
+    return {
+        Accept: 'application/vnd.github.v3+json',
+        'User-Agent': 'AuditKit/1.0',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
+}
 
 /** Check whether a file exists in a public GitHub repo via raw content URL */
 function rawExists(owner: string, repo: string, branch: string, ...paths: string[]): Promise<boolean>[] {
@@ -30,7 +35,7 @@ export async function collectGitHub(repoUrl: string): Promise<CollectorResult<Gi
 
         const [, owner, repo] = match
         const get = (path: string) =>
-            fetch(`${GH_API}${path}`, { headers: GH_HEADERS, signal: AbortSignal.timeout(10_000) })
+            fetch(`${GH_API}${path}`, { headers: ghHeaders(), signal: AbortSignal.timeout(10_000) })
 
         // 1. Fetch repo metadata (stars, license, etc.) — unauthenticated is fine
         const repoRes = await get(`/repos/${owner}/${repo}`)
@@ -77,11 +82,14 @@ export async function collectGitHub(repoUrl: string): Promise<CollectorResult<Gi
             // llms
             ...rawExists(owner, repo, branch, 'llms.txt', 'llms-full.txt'),
             // workflows / dependabot / PR template / issue templates
-            rawExists(owner, repo, branch, '.github/workflows')[0]!,
+            // raw.githubusercontent.com has no directory listing, so ask the contents API
+            fetch(`${GH_API}/repos/${owner}/${repo}/contents/.github/workflows`, {
+                headers: ghHeaders(), signal: AbortSignal.timeout(6_000),
+            }).then((r) => r.ok).catch(() => false),
             rawExists(owner, repo, branch, '.github/dependabot.yml')[0]!,
             rawExists(owner, repo, branch, '.github/PULL_REQUEST_TEMPLATE.md')[0]!,
             fetch(`${GH_API}/repos/${owner}/${repo}/contents/.github/ISSUE_TEMPLATE`, {
-                headers: GH_HEADERS, signal: AbortSignal.timeout(6_000),
+                headers: ghHeaders(), signal: AbortSignal.timeout(6_000),
             }).then((r) => r.ok).catch(() => false),
         ])
 

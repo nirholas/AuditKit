@@ -1,7 +1,7 @@
 import type { CollectorResult, PageSpeedData } from './types.js'
 
-// PageSpeed Insights public API — no API key required
-// Works free at ~1 req/sec per IP, which is plenty for user-triggered audits
+// PageSpeed Insights public API. It runs without a key, but unauthenticated requests share a
+// small quota and return HTTP 429 once it is spent. GOOGLE_API_KEY (optional) raises the quota.
 const PSI_API = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
 
 export async function collectPageSpeed(
@@ -11,6 +11,8 @@ export async function collectPageSpeed(
     const start = Date.now()
     try {
         const params = new URLSearchParams({ url, strategy })
+        const apiKey = process.env['GOOGLE_API_KEY']
+        if (apiKey) params.set('key', apiKey)
 
         const res = await fetch(`${PSI_API}?${params}`, {
             signal: AbortSignal.timeout(30_000),

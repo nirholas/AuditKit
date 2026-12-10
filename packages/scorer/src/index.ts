@@ -263,12 +263,14 @@ export function scoreSecurity(
         score -= isCritical ? 15 : 8
     }
 
-    if (s.grade && s.grade < 'B') {
+    // Observatory grades run A+ ... A- ... F. Compare the letter only: 'A+' < 'B' is true as a string.
+    const gradeLetter = s.grade?.charAt(0)
+    if (s.grade && gradeLetter && gradeLetter > 'A') {
         issues.push({
             id: 'observatory-low',
             title: `Mozilla Observatory grade: ${s.grade}`,
             description: `Security header score is ${s.grade}. A grade of A or higher is recommended.`,
-            severity: s.grade < 'C' ? 'critical' : 'warning',
+            severity: gradeLetter > 'C' ? 'critical' : 'warning',
             pillar: 'security',
         })
     }
