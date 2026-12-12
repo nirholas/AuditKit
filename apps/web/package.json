@@ -15,22 +15,22 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "groq-sdk": "^0.9.1",
-        "jszip": "^3.10.1",
+        "jszip": "^3.10.2",
         "lucide-react": "^0.469.0",
-        "next": "^16.4.5",
-        "react": "^19.2.8",
-        "react-dom": "^19.2.8",
+        "next": "^16.5.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
         "tailwind-merge": "^2.6.1",
-        "zod": "^4.6.6"
+        "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@tailwindcss/postcss": "^4.3.3",
-        "@types/react": "^19.2.18",
-        "@types/react-dom": "^19.2.4",
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
         "eslint": "^9.39.5",
         "eslint-config-next": "^16.5.1",
-        "postcss": "^8.5.25",
-        "tailwindcss": "^4.3.3",
+        "postcss": "^8.5.34",
+        "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3"
     }
 }
