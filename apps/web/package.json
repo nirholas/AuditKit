@@ -14,7 +14,7 @@
         "@auditkit/generator": "workspace:*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "groq-sdk": "^0.9.1",
+        "groq-sdk": "^1.6.0",
         "jszip": "^3.10.2",
         "lucide-react": "^1.89.0",
         "next": "^16.5.1",
